@@ -6,6 +6,7 @@ from datetime import datetime
 import re
 from typing import Any
 from uuid import uuid4
+from mary.integrations.everwork import ACTIONS as EVERWORK_ACTIONS
 
 _ALLOWED_MODES = {"quick", "adaptive", "engaged", "deep"}
 _NODE_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.:-]{0,159}$")
@@ -213,6 +214,7 @@ class TurnResponse:
 
 
 _ALLOWED_WORKSPACE_ACTIONS = {
+    *EVERWORK_ACTIONS,
     "project.create",
     "project.update",
     "task.create",

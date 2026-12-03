@@ -1,10 +1,12 @@
-const CACHE='maryv2-mobile-shell-v13-2-unified-v13-7-product-polish-v13-59-lu-ux-v13-68-core-sync-20260917e';
+const CACHE='maryv2-mobile-shell-v13-2-unified-v13-7-product-polish-v13-59-lu-ux-v13-68-core-sync-20260917e-everwork1';
 const SHELL=[
   '/',
   '/index.html',
   '/style.css',
   '/experience.css',
   '/polish-13-7.css',
+  '/everwork.js',
+  '/everwork.css',
   '/app.js',
   '/experience.js',
   '/ux-13-59.js',

@@ -53,12 +53,16 @@ class CommandCenter:
         self.root = Path(root)
         self.path = self.root / "command_center.json"
         self.items: list[CommandItem] = []
+        self._imported_tasks: dict[str, str] = {}
         self._load()
 
     def _load(self) -> None:
         payload, _ = load_json_recovering(self.path)
         if not isinstance(payload, dict):
             return
+        imports = payload.get("imported_tasks", {})
+        if isinstance(imports, dict):
+            self._imported_tasks = {key: value for key, value in imports.items() if isinstance(value, str)}
         loaded: list[CommandItem] = []
         fields = CommandItem.__dataclass_fields__
         for raw in payload.get("items", []):
@@ -92,6 +96,7 @@ class CommandCenter:
             {
                 "version": 2,
                 "items": [item.to_dict() for item in self.items[-500:]],
+                "imported_tasks": self._imported_tasks,
             },
         )
 
@@ -144,6 +149,7 @@ class CommandCenter:
         notes: str = "",
         project_id: str = "",
         due_at: str = "",
+        source_key: str = "",
     ) -> dict[str, Any]:
         kind = _clean(kind, 20).lower()
         if kind not in self.KINDS:
@@ -151,6 +157,11 @@ class CommandCenter:
         title = _clean(title, 180)
         if not title:
             raise ValueError("Item title cannot be empty.")
+        if source_key:
+            if kind != "task":
+                raise ValueError("Only tasks can have an import reference.")
+            if source_key in self._imported_tasks:
+                return {"id": self._imported_tasks[source_key], "created": False}
 
         linked_project = _clean(project_id, 80)
         due = _clean(due_at, 80)
@@ -174,8 +185,19 @@ class CommandCenter:
             updated_at=timestamp,
         )
         self.items.append(item)
-        self.save()
-        return self._present(item)
+        if source_key:
+            self._imported_tasks[source_key] = item.id
+        try:
+            if not self.save():
+                raise OSError("Could not write the Command Center.")
+        except OSError as error:
+            self.items.remove(item)
+            self._imported_tasks.pop(source_key, None)
+            raise RuntimeError("Could not save the task or project. Retry after checking storage.") from error
+        result = self._present(item)
+        if source_key:
+            result["created"] = True
+        return result
 
     def create_project(
         self,
