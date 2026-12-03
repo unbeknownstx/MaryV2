@@ -12,6 +12,7 @@ from mary.presence import PresenceManager, PresenceEventType
 from mary.skills import SkillRegistry
 from mary.integrations import twitch_policy_from_environment, obs_policy_from_environment
 from mary.integrations.youtube import YouTubeSearch
+from mary.integrations.everwork import ACTIONS as EVERWORK_ACTIONS, EverWorkClient, EverWorkError
 from mary.knowledge import WorldContextStore, WorldPulsePlanner
 from mary.learning import AdapterLab, ModelCandidateCatalog
 from mary.streaming import StreamingPresenceCoordinator
@@ -214,6 +215,13 @@ class MaryEcosystem:
 
         name = str(action or "").strip().lower()
         values = dict(args or {})
+
+        if name in EVERWORK_ACTIONS:
+            try:
+                result = EverWorkClient.configured().perform(name, values, self.command)
+            except EverWorkError as error:
+                return {"ok": False, "error": str(error), "status": error.status}
+            return {"ok": True, **result}
 
         def publish(
             event_type: PresenceEventType,

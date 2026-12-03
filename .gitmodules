@@ -1,0 +1,3 @@
+[submodule "integrations/everwork"]
+	path = integrations/everwork
+	url = https://github.com/unbeknownstx/EverWorkv1.git

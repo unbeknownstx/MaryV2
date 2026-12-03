@@ -25,6 +25,7 @@ from typing import Any
 from uuid import uuid4
 
 from mary.core.creator_surface import CreatorSurfaceCoordinator
+from mary.integrations.everwork import DATA_ACTIONS as EVERWORK_DATA_ACTIONS
 from mary.distributed import CapabilityDescriptor, DeviceTaskBroker, NodeDescriptor, preview_capability_task
 from mary.llm.interface import (
     GenerationCost,
@@ -3228,6 +3229,12 @@ class MaryCoreService:
             if isinstance(request, WorkspaceActionRequest)
             else WorkspaceActionRequest.from_dict(request)
         )
+
+        # EverWork owns these records. A slow directory lookup must not hold Mary's turn lock.
+        if action.action in EVERWORK_DATA_ACTIONS:
+            return self.application.ecosystem.apply_workspace_action(
+                action.action, action.args, source=f"mary_protocol:{action.device_id}"
+            )
 
         with self._turn_lock:
             result = self.application.ecosystem.apply_workspace_action(

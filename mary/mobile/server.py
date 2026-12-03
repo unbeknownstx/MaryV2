@@ -42,6 +42,9 @@ from mary.core.config import PathConfig
 from mary.desktop.dashboard import build_desktop_dashboard_state
 from mary.desktop.turn_trace import build_turn_trace
 from mary.desktop.projects import CreativeWorkspaceManager
+from mary.integrations.everwork import (
+    ACTIONS as EVERWORK_ACTIONS, DATA_ACTIONS as EVERWORK_DATA_ACTIONS, bridge_args,
+)
 from mary.presence import PresenceEventType
 from mary.runtime.application import MaryApplication, create_application
 from mary.runtime.turn_observability import (
@@ -1453,6 +1456,9 @@ class MaryRemoteMobileRuntime:
 
         if name == "getStatus":
             return self.status()
+
+        if name in EVERWORK_ACTIONS:
+            return self.client.workspace_action(name, bridge_args(args))
 
         if name in {
             "getAvatarState",
@@ -3363,7 +3369,12 @@ class MaryMobileRuntime:
             or []
         )
 
+        if name in EVERWORK_DATA_ACTIONS:
+            return self.ecosystem.apply_workspace_action(name, bridge_args(values), source="mobile")
+
         with self._lock:
+            if name == "everwork.followup":
+                return self.ecosystem.apply_workspace_action(name, bridge_args(values), source="mobile")
             if name == "getStatus":
                 return self.status()
 
@@ -4956,6 +4967,15 @@ class MaryMobileRequestHandler(
     def _require_api_auth(
         self,
     ) -> bool:
+        # The personal launcher only accepts browser traffic for this local site.
+        port = os.getenv("MARY_LOCAL_WEB_PORT", "")
+        if port:
+            hosts = {f"127.0.0.1:{port}", f"localhost:{port}"}
+            origin = self.headers.get("Origin")
+            if self.headers.get("Host") not in hosts or (origin and origin not in {f"http://{host}" for host in hosts}):
+                self._send_json({"ok": False, "error": "Open Mary's local website to use this workspace."},
+                                HTTPStatus.FORBIDDEN)
+                return False
         if self._authorized():
             return True
 

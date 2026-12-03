@@ -96,6 +96,10 @@ MaryV2 currently includes:
 - optional research-runtime discovery for latent reasoning, vLLM/SGLang, mobile inference, distributed inference, realtime transports, A2A and offline RL;
 - relational presence: friend/close/romantic/partner mode, shared activities, proposal-only proactive presence, derived social graph and relationship-aware delivery.
 
+## Local EverWork website
+
+Open **More → EverWork** in Mary’s web app to collect business listings, look up federal janitorial awards, review quote requests and create Command Center follow-ups. Run the local website and Core on one computer with `python -m scripts.run_everwork`. [Setup and first use](docs/operations/LOCAL_EVERWORK.md)
+
 ## Local development
 
 ```bash

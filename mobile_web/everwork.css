@@ -1,0 +1,32 @@
+.ew-board {
+  --ew-subtle: #c6bbd1;
+  --ew-edge: rgba(214, 139, 207, .32);
+  color: #faf5ff;
+  display: grid;
+  gap: 1rem;
+  text-align: left;
+}
+.ew-board [hidden] { display: none; }
+.ew-board button, .ew-board input, .ew-board select { font: inherit; }
+.ew-board button, .ew-board input, .ew-board select, .ew-board .ew-links a { min-height: 44px; }
+.ew-board :focus-visible { outline: 2px solid #ffa7d5; outline-offset: 2px; }
+.ew-nav, .ew-pair, .ew-heading, .ew-links { display: flex; gap: .5rem; align-items: center; }
+.ew-nav { padding: .25rem; border: 1px solid var(--ew-edge); border-radius: 14px; background: #11111e; }
+.ew-nav button { flex: 1; border: 0; border-radius: 10px; background: transparent; color: var(--ew-subtle); }
+.ew-nav [aria-pressed=true] { background: #532244; color: #fff3fc; font-weight: 700; }
+.ew-board > section, .ew-form, .ew-results { display: grid; gap: .75rem; }
+.ew-form, .ew-record { padding: 1rem; border: 1px solid var(--ew-edge); border-radius: 14px; background: #171421; }
+.ew-form label { display: grid; flex: 1; gap: .3rem; min-width: 0; color: var(--ew-subtle); font-size: .86rem; }
+.ew-form input, .ew-form select { width: 100%; min-width: 0; padding: .45rem .6rem; border: 1px solid var(--ew-edge); border-radius: 8px; background: #0c0c15; color: #faf5ff; font-size: 1rem; }
+.ew-form button.primary { background: #713258; color: white; text-align: center; font-weight: 650; }
+.ew-heading { justify-content: space-between; }
+.ew-board h2, .ew-board h3, .ew-board p { margin: 0; }
+.ew-board h2 { font-size: 1.08rem; }
+.ew-board h3 { font-size: 1rem; }
+.ew-status, .ew-empty, .ew-record p, .ew-board small { color: var(--ew-subtle); font-size: .86rem; line-height: 1.5; }
+.ew-status:empty { display: none; }
+.ew-record { display: grid; gap: .35rem; overflow-wrap: anywhere; }
+.ew-board a { color: #ffc0e2; text-decoration: underline; text-underline-offset: .15em; }
+.ew-links { flex-wrap: wrap; gap: .3rem 1rem; }
+.ew-links a { display: inline-flex; align-items: center; }
+.ew-board button:disabled { opacity: .68; }
